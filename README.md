@@ -5,11 +5,10 @@ registrar las patentes de cada estado de EEUU que cada jugador ha visto en
 la calle. Mapa interactivo, sin login.
 
 Cada vez que se abre, la app muestra una **pantalla de inicio** con el logo
-y un menú: **Continuar** (solo si hay una partida en curso), **Juego nuevo**,
-**Opciones** (por ahora vacío) y **Salir**. "Juego nuevo" pregunta cuántos
-jugadores hay y sus nombres; si había una partida, pide confirmación y solo
-la reemplaza cuando se confirman los jugadores ("Atrás" la conserva). iOS no
-permite que una app se cierre sola, así que "Salir" explica cómo salir.
+y un menú: **Continuar** (solo si hay una partida en curso) y **Juego
+nuevo**, que pregunta cuántos jugadores hay y sus nombres; si había una
+partida, pide confirmación y solo la reemplaza cuando se confirman los
+jugadores ("Atrás" la conserva).
 
 Esta rama (`usaplates-iphone`) es la versión **app de iPhone, 100 % offline**:
 no hay servidor ni conexión a internet; la partida se guarda en el propio
@@ -76,42 +75,45 @@ El logo (`src/assets/logo.svg`) y la imagen de fondo
 reemplazar esos archivos (pueden ser PNG/JPG ajustando la ruta en
 `index.html` y `style.css`).
 
-## Desarrollo y pruebas en Windows
+## Desarrollo y pruebas en Mac
 
-Requisitos: [Node.js](https://nodejs.org/) 20.19+ o 22.12+.
+Requisitos: [Node.js](https://nodejs.org/) 22.12 o superior. Para el
+simulador o la app instalada en un iPhone, además Xcode (ver más abajo).
 
 ```bash
 npm install
 ```
 
-### Probar en el navegador del computador
+### Probar en el navegador del Mac
 
 ```bash
 npm run dev
 ```
 
-Abrir http://localhost:5173/ en Chrome o Edge. Se recarga solo al guardar
-cambios.
+Abrir http://localhost:5173/ en Safari (usa el mismo motor que la app) o en
+Chrome. Se recarga solo al guardar cambios.
 
-- **Ver como iPhone:** F12 → botón de dispositivo (Ctrl+Shift+M) → elegir un
-  iPhone. El pellizco se simula con Shift + arrastrar.
-- **Ver/borrar los datos:** F12 → Application → Local Storage
-  (`CapacitorStorage.usaplates.game`). "Clear site data" deja la app como
-  recién instalada.
-- **Sin internet:** F12 → Network → "Offline".
+- **Activar el menú Desarrollo de Safari:** Safari → Ajustes → Avanzado →
+  "Mostrar funciones para desarrolladores web".
+- **Ver como iPhone:** Desarrollo → Entrar en modo de diseño responsivo. En
+  Chrome: Cmd+Option+I → botón de dispositivo (Cmd+Shift+M); el pellizco se
+  simula con Shift + arrastrar.
+- **Ver/borrar los datos:** Inspector web → Almacenamiento → Almacenamiento
+  local (`CapacitorStorage.usaplates.game`). Borrar esa clave deja la app
+  como recién instalada.
 
-### Probar en tu iPhone por Wi-Fi
+### Probar en el Safari de tu iPhone por Wi-Fi
 
-Con el computador y el iPhone en la misma red:
+Con el Mac y el iPhone en la misma red:
 
 ```bash
 npm run dev:phone
 ```
 
 Vite muestra una dirección `Network: http://192.168.x.x:5173/`; ábrela en
-Safari en el iPhone. La primera vez Windows puede preguntar si permite el
-acceso a Node.js en la red privada: acepta. Los datos quedan guardados en
-Safari del iPhone (separados de la app instalada).
+Safari en el iPhone. Si macOS pregunta si Node puede aceptar conexiones
+entrantes, acepta. Los datos quedan guardados en Safari del iPhone
+(separados de la app instalada).
 
 ### Tests
 
@@ -122,12 +124,7 @@ npm run test:e2e             # flujos completos en WebKit (iPhone) y Chrome
 ```
 
 WebKit es el motor del WebView del iPhone, así que `test:e2e` detecta
-diferencias de Safari sin tener un Mac.
-
-Si `npm test` dice `Cannot read properties of undefined (reading 'config')`,
-la terminal abrió la carpeta como `c:\...` en minúscula (pasa en VS Code) y
-Vitest se confunde. Entra con la letra en mayúscula y repite:
-`cd C:\Users\squir\vscode\usaplates`.
+diferencias de Safari sin abrir Xcode.
 
 ### Build de producción
 
@@ -136,34 +133,57 @@ npm run build      # genera dist/
 npm run preview    # sirve dist/ en http://localhost:4173/
 ```
 
-## Compilar la app de iOS (requiere un Mac con Xcode)
+## Compilar la app de iOS
 
-El proyecto Xcode está en `ios/` (generado por Capacitor y versionado). En
-el Mac:
+Requiere Xcode (Mac App Store). Después de instalarlo, solo la primera vez:
 
 ```bash
-npm install
+sudo xcode-select -s /Applications/Xcode.app
+sudo xcodebuild -runFirstLaunch
+```
+
+El proyecto Xcode está en `ios/` (generado por Capacitor y versionado):
+
+```bash
 npm run ios:sync   # build web + copia a ios/ + plugins nativos
 npm run ios:open   # abre Xcode
 ```
 
-En Xcode: elegir el equipo de firma (Signing & Capabilities), conectar el
-iPhone o elegir un simulador y presionar ▶. Para distribuir por TestFlight
-o la App Store se necesita una cuenta de Apple Developer.
-
-Antes de publicar:
-
-- Cambiar `appId` en `capacitor.config.json` (hoy `com.usaplates.app`) por un
-  identificador propio (por ejemplo `cl.tunombre.usaplates`) y correr
-  `npx cap sync ios`.
-- Agregar el ícono y la pantalla de inicio en
-  `ios/App/App/Assets.xcassets` (o con `@capacitor/assets`).
-
-Si no tienes Mac: GitHub Actions (runners macOS), Codemagic o un Mac en la
-nube pueden compilar y subir a TestFlight.
+- **Simulador:** elegir un iPhone en la barra superior y presionar ▶.
+- **iPhone real:** conectarlo por cable, activar en él Ajustes → Privacidad
+  y seguridad → Modo de desarrollador, elegir tu equipo en Signing &
+  Capabilities y presionar ▶. Sirve un Apple ID gratuito, pero la app deja
+  de abrir a los 7 días y hay que volver a instalarla.
+- **Depurar:** con la app abierta, en Safari del Mac: Desarrollo →
+  [simulador o iPhone] → USA Car Plates.
 
 Cada vez que cambies código web hay que volver a correr `npm run ios:sync`
 para que la app nativa lo incluya.
+
+## Publicar en la App Store
+
+Listo en el proyecto: identificador (`com.squirogab.usaplates`, en
+`capacitor.config.json` y en el proyecto Xcode), idioma español y manifiesto
+de privacidad (`ios/App/App/PrivacyInfo.xcprivacy`).
+
+Pendiente:
+
+- [ ] Cuenta de Apple Developer Program.
+- [ ] Ícono propio de 1024×1024 sin transparencia y pantalla de carga, en
+      `ios/App/App/Assets.xcassets` (o con `@capacitor/assets`).
+- [ ] Datos de los 50 estados en `src/js/facts.js`: Apple rechaza apps con
+      textos provisorios.
+- [ ] Decidir si se publica también para iPad (hoy sí:
+      `TARGETED_DEVICE_FAMILY = "1,2"`). Si no, dejarlo en `1`.
+- [ ] URL de política de privacidad y URL de soporte.
+- [ ] Ficha en App Store Connect: descripción, categoría, clasificación por
+      edad, capturas y privacidad "Data Not Collected".
+
+Para subir una versión: `npm run ios:sync`, aumentar el Build en Xcode,
+Product → Archive → Distribute App. Probarla en TestFlight antes de enviarla
+a revisión.
+
+El identificador no se puede cambiar una vez subida la primera versión.
 
 ## Regenerar el mapa
 

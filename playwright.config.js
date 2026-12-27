@@ -10,7 +10,7 @@ export default defineConfig({
   },
   projects: [
     // WebKit is the engine of the iPhone's WebView: the closest thing to the
-    // real app that runs on Windows.
+    // real app that runs without Xcode.
     { name: "iphone-webkit", use: { ...devices["iPhone 14"] } },
     { name: "desktop-chromium", use: { ...devices["Desktop Chrome"] } },
   ],

@@ -43,11 +43,7 @@ test("first launch shows the home menu without Continuar", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#home")).toBeVisible();
   await expect(page.locator(".home-logo")).toBeVisible();
-  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText([
-    "Juego nuevo",
-    "Opciones",
-    "Salir",
-  ]);
+  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["Juego nuevo"]);
   await expect(page.locator("#setup-backdrop")).toBeHidden();
 });
 
@@ -65,19 +61,6 @@ test("Atrás in the setup goes back to the menu", async ({ page }) => {
   await menuButton(page, "Juego nuevo").click();
   await page.click("#setup-cancel");
   await expect(page.locator("#setup-backdrop")).toBeHidden();
-  await expect(page.locator("#home")).toBeVisible();
-});
-
-test("Opciones and Salir stay on the home screen", async ({ page }) => {
-  await page.goto("/");
-  await menuButton(page, "Opciones").click();
-  await expect(page.locator("#home-options")).toBeVisible();
-  await expect(page.locator("#home-menu")).toBeHidden();
-  await page.locator("#home-options button", { hasText: "Volver" }).click();
-  await expect(page.locator("#home-menu")).toBeVisible();
-
-  await menuButton(page, "Salir").click();
-  await expect(page.locator("#home-exit-hint")).toBeVisible();
   await expect(page.locator("#home")).toBeVisible();
 });
 
@@ -112,12 +95,7 @@ test("marking plates colors the map, and reopening the app offers Continuar", as
 
   await page.reload();
   await expect(page.locator("#home")).toBeVisible();
-  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText([
-    "Continuar",
-    "Juego nuevo",
-    "Opciones",
-    "Salir",
-  ]);
+  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["Continuar", "Juego nuevo"]);
   await menuButton(page, "Continuar").click();
   await expect(page.locator("#home")).toBeHidden();
   await expect(legendCount(page, "Todos")).toHaveText("1");

@@ -708,8 +708,7 @@ main {
   -webkit-user-drag: none;
 }
 
-.home-menu,
-.home-panel {
+.home-menu {
   width: 100%;
   display: flex;
   flex-direction: column;
@@ -722,8 +721,6 @@ main {
   backdrop-filter: blur(6px);
 }
 
-.home-menu[hidden],
-.home-panel[hidden],
 .home-btn[hidden] {
   display: none;
 }
@@ -750,31 +747,6 @@ main {
 
 .home-btn.btn-primary:active {
   box-shadow: 0 2px 0 var(--color-accent-dark);
-}
-
-.home-hint {
-  margin: 0.25rem 0 0;
-  text-align: center;
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--color-ink-muted);
-}
-
-.home-panel {
-  text-align: center;
-}
-
-.home-panel h2 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.6rem;
-}
-
-.home-panel-text {
-  margin: 0 0 0.5rem;
-  color: var(--color-ink-muted);
-  font-weight: 600;
 }
 
 /* Unlocked state fact */
