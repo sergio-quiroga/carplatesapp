@@ -22,7 +22,7 @@ const textEl = document.getElementById("fact-text");
 /** @returns {{text: string, image: string}} */
 export function getFact(code) {
   const name = STATE_BY_CODE.get(code).name;
-  return FACTS[code] || { text: `Aquí irá un dato interesante de ${name}.`, image: placeholderImage };
+  return FACTS[code] || { text: `A fun fact about ${name} is on its way.`, image: placeholderImage };
 }
 
 export function isOpen() {

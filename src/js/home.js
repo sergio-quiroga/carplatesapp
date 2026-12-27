@@ -1,6 +1,6 @@
 /**
  * Home screen with the main menu, shown every time the app opens. The choice
- * ("Continuar" or "Juego nuevo") is handed back to the app controller.
+ * ("Continue" or "New game") is handed back to the app controller.
  */
 const homeEl = document.getElementById("home");
 const menu = document.getElementById("home-menu");
@@ -34,5 +34,6 @@ export function open({ hasGame }) {
   homeEl.hidden = false;
   return new Promise((resolve) => {
     resolveChoice = resolve;
+    menu.inert = false;
   });
 }

@@ -738,7 +738,7 @@ main {
   box-shadow: 0 2px 0 var(--color-none);
 }
 
-/* The main action (Continuar, or Juego nuevo when there's no game). */
+/* The main action (Continue, or New game when there's no game). */
 .home-btn.btn-primary {
   background: var(--color-accent);
   color: #fff;

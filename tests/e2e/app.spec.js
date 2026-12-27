@@ -20,7 +20,7 @@ async function fillSetup(page, names) {
 
 async function startGame(page, names) {
   await page.goto("/");
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await fillSetup(page, names);
 }
 
@@ -39,26 +39,26 @@ function option(page, name) {
   return page.locator(".option", { hasText: name }).locator("input");
 }
 
-test("first launch shows the home menu without Continuar", async ({ page }) => {
+test("first launch shows the home menu without Continue", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#home")).toBeVisible();
   await expect(page.locator(".home-logo")).toBeVisible();
-  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["Juego nuevo"]);
+  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["New game"]);
   await expect(page.locator("#setup-backdrop")).toBeHidden();
 });
 
-test("Juego nuevo asks for players, then shows the scoreboard", async ({ page }) => {
+test("New game asks for players, then shows the scoreboard", async ({ page }) => {
   await startGame(page, ["Ana", "Beto"]);
   await expect(page.locator("#home")).toBeHidden();
-  await expect(legendCount(page, "Sin ver")).toHaveText("50");
+  await expect(legendCount(page, "Not spotted")).toHaveText("50");
   await expect(legendCount(page, "Ana")).toHaveText("0");
-  await expect(legendCount(page, "Todos")).toHaveText("0");
+  await expect(legendCount(page, "Everyone")).toHaveText("0");
   await expect(page.locator("#map path.state-shape")).toHaveCount(51);
 });
 
-test("Atrás in the setup goes back to the menu", async ({ page }) => {
+test("Back in the setup goes back to the menu", async ({ page }) => {
   await page.goto("/");
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await page.click("#setup-cancel");
   await expect(page.locator("#setup-backdrop")).toBeHidden();
   await expect(page.locator("#home")).toBeVisible();
@@ -66,17 +66,17 @@ test("Atrás in the setup goes back to the menu", async ({ page }) => {
 
 test("setup rejects repeated names", async ({ page }) => {
   await page.goto("/");
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await page.click("#setup-step-count button[type=submit]");
   const inputs = page.locator("#setup-names input");
   await inputs.nth(0).fill("Ana");
   await inputs.nth(1).fill("ana");
   await page.click("#setup-submit");
-  await expect(page.locator("#setup-error")).toHaveText('El nombre "ana" está repetido.');
+  await expect(page.locator("#setup-error")).toHaveText('"ana" is already taken. Try another name!');
   await expect(page.locator("#setup-backdrop")).toBeVisible();
 });
 
-test("marking plates colors the map, and reopening the app offers Continuar", async ({ page }) => {
+test("marking plates colors the map, and reopening the app offers Continue", async ({ page }) => {
   await startGame(page, ["Ana", "Beto"]);
 
   await openState(page, "CA");
@@ -84,21 +84,24 @@ test("marking plates colors the map, and reopening the app offers Continuar", as
   await option(page, "Ana").check();
   await expect(page.locator("path[data-code=CA]")).toHaveClass(/status-some/);
   await expect(page.locator("#modal-dates-list li")).toHaveCount(1);
+  await expect(page.locator(".modal-date-when")).toHaveText(
+    /^[A-Z][a-z]{2} \d{1,2}, \d{4}(,| at) \d{1,2}:\d{2}\s[AP]M$/
+  );
 
   await option(page, "Beto").check();
   await expect(page.locator("path[data-code=CA]")).toHaveClass(/status-all/);
   await page.click("#modal-close");
 
-  await expect(legendCount(page, "Sin ver")).toHaveText("49");
+  await expect(legendCount(page, "Not spotted")).toHaveText("49");
   await expect(legendCount(page, "Ana")).toHaveText("1");
-  await expect(legendCount(page, "Todos")).toHaveText("1");
+  await expect(legendCount(page, "Everyone")).toHaveText("1");
 
   await page.reload();
   await expect(page.locator("#home")).toBeVisible();
-  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["Continuar", "Juego nuevo"]);
-  await menuButton(page, "Continuar").click();
+  await expect(page.locator("#home-menu .home-btn:visible")).toHaveText(["Continue", "New game"]);
+  await menuButton(page, "Continue").click();
   await expect(page.locator("#home")).toBeHidden();
-  await expect(legendCount(page, "Todos")).toHaveText("1");
+  await expect(legendCount(page, "Everyone")).toHaveText("1");
   await expect(page.locator("path[data-code=CA]")).toHaveClass(/status-all/);
 });
 
@@ -117,7 +120,7 @@ test("completing a state unlocks its fact", async ({ page }) => {
   await unlock.click();
   await expect(page.locator("#fact-backdrop")).toBeVisible();
   await expect(page.locator("#fact-state-name")).toHaveText("Oregon");
-  await expect(page.locator("#fact-text")).toHaveText("Aquí irá un dato interesante de Oregon.");
+  await expect(page.locator("#fact-text")).toHaveText("A fun fact about Oregon is on its way.");
   await expect(page.locator("#fact-image")).toHaveJSProperty("complete", true);
 
   // Closing the fact goes back to the state.
@@ -151,7 +154,7 @@ test("unmarking asks for confirmation", async ({ page }) => {
   await expect(page.locator("#modal-empty")).toBeVisible();
 });
 
-test("Juego nuevo over a game in progress confirms, and Atrás keeps the old game", async ({ page }) => {
+test("New game over a game in progress confirms, and Back keeps the old game", async ({ page }) => {
   await startGame(page, ["Ana"]);
   await openState(page, "NY");
   await option(page, "Ana").check();
@@ -161,30 +164,30 @@ test("Juego nuevo over a game in progress confirms, and Atrás keeps the old gam
   // Declining the confirmation goes back to the menu.
   await page.click("#open-menu");
   page.once("dialog", (dialog) => dialog.dismiss());
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await expect(page.locator("#home")).toBeVisible();
 
   // Accepting, then backing out of the setup, still keeps the game.
   page.once("dialog", (dialog) => dialog.accept());
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await page.click("#setup-cancel");
-  await menuButton(page, "Continuar").click();
+  await menuButton(page, "Continue").click();
   await expect(legendCount(page, "Ana")).toHaveText("1");
 
   // Finishing the setup replaces the game.
   await page.click("#open-menu");
   page.once("dialog", (dialog) => dialog.accept());
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await fillSetup(page, ["Caro", "Dani"]);
   await expect(legendCount(page, "Caro")).toHaveText("0");
-  await expect(legendCount(page, "Sin ver")).toHaveText("50");
+  await expect(legendCount(page, "Not spotted")).toHaveText("50");
   await expect(page.locator("path[data-code=NY]")).not.toHaveClass(/status-/);
 });
 
 test("works without network", async ({ page, context }) => {
   await page.goto("/");
   await context.setOffline(true);
-  await menuButton(page, "Juego nuevo").click();
+  await menuButton(page, "New game").click();
   await fillSetup(page, ["Ana", "Beto"]);
   await openState(page, "WA");
   await option(page, "Beto").check();

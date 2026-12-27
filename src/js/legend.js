@@ -1,6 +1,6 @@
 /**
- * Legend under the map, doubling as a scoreboard: "Sin ver", one entry per
- * player with how many plates they have spotted, and "Todos".
+ * Legend under the map, doubling as a scoreboard: "Not spotted", one entry per
+ * player with how many plates they have spotted, and "Everyone".
  */
 const listEl = document.getElementById("legend");
 
@@ -52,10 +52,10 @@ export function render(players, states) {
     });
   });
 
-  const items = [item("legend-none", "Sin ver", none, swatch("none"))];
+  const items = [item("legend-none", "Not spotted", none, swatch("none"))];
   players.forEach((p) => {
     items.push(item("legend-player", p.name, countByPlayer.get(p.id), avatar(p)));
   });
-  items.push(item("legend-all", "Todos", all, swatch("all")));
+  items.push(item("legend-all", "Everyone", all, swatch("all")));
   listEl.replaceChildren(...items);
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en-US">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -9,63 +9,64 @@
   <link rel="stylesheet" href="/src/css/style.css">
 </head>
 <body>
-  <!-- Home screen: shown every time the app opens, and from the "Menú" button. -->
+  <!-- Home screen: shown every time the app opens, and from the "Menu" button. -->
   <div id="home" class="home">
     <div class="home-inner">
       <img class="home-logo" src="/src/assets/logo.svg" alt="USA CarPlates">
 
-      <nav class="home-menu" id="home-menu" aria-label="Menú principal">
-        <button type="button" class="btn home-btn" data-action="continue" hidden>Continuar</button>
-        <button type="button" class="btn home-btn" data-action="new">Juego nuevo</button>
+      <!-- Inert until the saved game is loaded (see home.js). -->
+      <nav class="home-menu" id="home-menu" aria-label="Main menu" inert>
+        <button type="button" class="btn home-btn" data-action="continue" hidden>Continue</button>
+        <button type="button" class="btn home-btn" data-action="new">New game</button>
       </nav>
     </div>
   </div>
 
   <header class="app-header">
     <h1><span class="title-badge">USA</span> Car Plates</h1>
-    <p class="tagline">¿Quién encuentra más patentes en el camino?</p>
+    <p class="tagline">Who can spot the most plates on the road?</p>
   </header>
 
   <main>
     <div class="map-wrap">
-      <div id="map" aria-label="Mapa de Estados Unidos"></div>
-      <div class="map-hint">Pellizca para hacer zoom · arrastra para mover</div>
+      <div id="map" aria-label="Map of the United States"></div>
+      <div class="map-hint">Pinch to zoom · drag to move around</div>
     </div>
 
-    <ul class="legend" id="legend" aria-label="Leyenda y marcador"></ul>
+    <ul class="legend" id="legend" aria-label="Legend and scoreboard"></ul>
 
     <div class="game-actions">
-      <button type="button" class="btn btn-quiet" id="open-menu">Menú</button>
+      <button type="button" class="btn btn-quiet" id="open-menu">Menu</button>
     </div>
   </main>
 
   <!-- Initial setup: number of players, then their names. -->
   <div id="setup-backdrop" class="modal-backdrop" hidden>
     <div class="modal modal-setup" role="dialog" aria-modal="true" aria-labelledby="setup-welcome setup-title">
-      <p class="setup-welcome" id="setup-welcome">¡Bienvenido a <span class="nowrap">USA Car Plates!</span></p>
-      <h2 id="setup-title">¡Nueva partida!</h2>
+      <p class="setup-welcome" id="setup-welcome">Welcome to <span class="nowrap">USA Car Plates!</span></p>
+      <h2 id="setup-title">Let's hit the road!</h2>
 
       <form id="setup-step-count" class="setup-step" novalidate>
-        <p class="setup-question">¿Cuántos jugadores van a participar?</p>
+        <p class="setup-question">How many people are playing?</p>
         <div class="stepper">
-          <button type="button" class="stepper-btn" id="setup-count-dec" aria-label="Menos jugadores">&minus;</button>
+          <button type="button" class="stepper-btn" id="setup-count-dec" aria-label="Fewer players">&minus;</button>
           <output id="setup-count" class="stepper-value" aria-live="polite">2</output>
-          <button type="button" class="stepper-btn" id="setup-count-inc" aria-label="Más jugadores">+</button>
+          <button type="button" class="stepper-btn" id="setup-count-inc" aria-label="More players">+</button>
         </div>
         <div class="setup-actions">
-          <button type="button" class="btn btn-ghost" id="setup-cancel">Atrás</button>
-          <button type="submit" class="btn btn-primary">Siguiente</button>
+          <button type="button" class="btn btn-ghost" id="setup-cancel">Back</button>
+          <button type="submit" class="btn btn-primary">Next</button>
         </div>
       </form>
 
       <form id="setup-step-names" class="setup-step" novalidate hidden>
-        <p class="setup-question">¿Cómo se llaman? Toca la cara para elegir otra.</p>
+        <p class="setup-question">Who's playing? Tap a face to swap it.</p>
         <div id="setup-names" class="setup-names"></div>
-        <div id="avatar-picker" class="avatar-picker" role="listbox" aria-label="Elige una cara" hidden></div>
+        <div id="avatar-picker" class="avatar-picker" role="listbox" aria-label="Pick a face" hidden></div>
         <p class="form-error" id="setup-error" role="alert" hidden></p>
         <div class="setup-actions">
-          <button type="button" class="btn btn-ghost" id="setup-back">Atrás</button>
-          <button type="submit" class="btn btn-primary" id="setup-submit">¡A jugar!</button>
+          <button type="button" class="btn btn-ghost" id="setup-back">Back</button>
+          <button type="submit" class="btn btn-primary" id="setup-submit">Let's roll!</button>
         </div>
       </form>
     </div>
@@ -74,7 +75,7 @@
   <!-- State detail: who has spotted this state's plate. -->
   <div id="modal-backdrop" class="modal-backdrop" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-state-name">
-      <button type="button" class="modal-close" id="modal-close" aria-label="Cerrar">&times;</button>
+      <button type="button" class="modal-close" id="modal-close" aria-label="Close">&times;</button>
 
       <div class="plate" id="modal-plate">
         <div class="plate-top">&#9733; USA &#9733;</div>
@@ -82,34 +83,34 @@
         <div class="plate-number">SPOT&middot;IT</div>
       </div>
 
-      <h2 id="modal-state-name">Estado</h2>
+      <h2 id="modal-state-name">State</h2>
 
-      <p class="modal-question">¿Quién vio esta patente?</p>
+      <p class="modal-question">Who spotted this plate?</p>
       <div class="modal-options" id="modal-options"></div>
 
       <!-- Reward once every player has spotted this plate. -->
       <button type="button" class="fact-unlock" id="fact-unlock" hidden>
         <span class="fact-unlock-icon" aria-hidden="true">🔓</span>
-        ¡Dato desbloqueado!
+        Fun fact unlocked!
       </button>
 
       <!-- One line per player who marked this plate, in the order they did. -->
       <section class="modal-dates" id="modal-dates" aria-labelledby="modal-dates-title" hidden>
-        <h3 class="modal-dates-title" id="modal-dates-title">Fechas de avistamiento</h3>
+        <h3 class="modal-dates-title" id="modal-dates-title">Spotted on</h3>
         <ul class="modal-dates-list" id="modal-dates-list"></ul>
       </section>
 
-      <p class="modal-empty" id="modal-loading" hidden>Cargando…</p>
-      <p class="modal-empty" id="modal-empty">Nadie ha visto todavía una patente de este estado.</p>
+      <p class="modal-empty" id="modal-loading" hidden>Loading…</p>
+      <p class="modal-empty" id="modal-empty">No one's spotted this plate yet. Keep your eyes peeled!</p>
     </div>
   </div>
 
   <!-- Interesting fact about a state, unlocked when everyone has seen its plate. -->
   <div id="fact-backdrop" class="modal-backdrop fact-backdrop" hidden>
     <div class="modal modal-fact" role="dialog" aria-modal="true" aria-labelledby="fact-title">
-      <button type="button" class="modal-close" id="fact-close" aria-label="Cerrar">&times;</button>
-      <p class="fact-kicker">⭐ Dato desbloqueado</p>
-      <h2 id="fact-title"><span id="fact-state-name">Estado</span></h2>
+      <button type="button" class="modal-close" id="fact-close" aria-label="Close">&times;</button>
+      <p class="fact-kicker">⭐ Fun fact</p>
+      <h2 id="fact-title"><span id="fact-state-name">State</span></h2>
       <img class="fact-image" id="fact-image" alt="">
       <p class="fact-text" id="fact-text"></p>
     </div>

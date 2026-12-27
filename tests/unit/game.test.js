@@ -80,7 +80,7 @@ describe("new game", () => {
 
   it("rejects duplicate names, case-insensitively", async () => {
     await expect(game.newGame(named(["Ana", "ana"]))).rejects.toThrow(
-      'El nombre "ana" está repetido.'
+      '"ana" is already taken. Try another name!'
     );
     expect(await game.getPlayers()).toEqual([]);
   });
@@ -88,9 +88,9 @@ describe("new game", () => {
   it("rejects an empty list, blank names and too many players", async () => {
     await expect(game.newGame([])).rejects.toThrow(ValidationError);
     await expect(game.newGame(named(["Ana", "  "]))).rejects.toThrow(
-      "Escribe el nombre de cada jugador."
+      "Everyone needs a name!"
     );
-    const tooMany = Array.from({ length: MAX_PLAYERS + 1 }, (_, i) => `Jugador ${i}`);
+    const tooMany = Array.from({ length: MAX_PLAYERS + 1 }, (_, i) => `Player ${i}`);
     await expect(game.newGame(named(tooMany))).rejects.toThrow(ValidationError);
   });
 });

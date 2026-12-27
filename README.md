@@ -5,10 +5,14 @@ registrar las patentes de cada estado de EEUU que cada jugador ha visto en
 la calle. Mapa interactivo, sin login.
 
 Cada vez que se abre, la app muestra una **pantalla de inicio** con el logo
-y un menú: **Continuar** (solo si hay una partida en curso) y **Juego
-nuevo**, que pregunta cuántos jugadores hay y sus nombres; si había una
+y un menú: **Continue** (solo si hay una partida en curso) y **New
+game**, que pregunta cuántos jugadores hay y sus nombres; si había una
 partida, pide confirmación y solo la reemplaza cuando se confirman los
-jugadores ("Atrás" la conserva).
+jugadores ("Back" la conserva).
+
+La app está en **inglés de EE. UU.** (`en-US`), también las fechas, sin
+importar el idioma del teléfono. Los textos están en `index.html` y en los
+módulos de `src/js/`.
 
 Esta rama (`usaplates-iphone`) es la versión **app de iPhone, 100 % offline**:
 no hay servidor ni conexión a internet; la partida se guarda en el propio
@@ -60,12 +64,12 @@ El color de cada estado en el mapa se deriva de cuántos jugadores lo vieron:
 | Algunos                 | `some`   | Amarillo |
 | Todos                   | `all`    | Verde    |
 
-Debajo del mapa la leyenda muestra "Sin ver", cada jugador con cuántas
-patentes ha visto, y "Todos". El botón **Menú** vuelve a la pantalla de
+Debajo del mapa la leyenda muestra "Not spotted", cada jugador con cuántas
+patentes ha visto, y "Everyone". El botón **Menu** vuelve a la pantalla de
 inicio.
 
 Cuando **todos** los jugadores vieron la patente de un estado (queda verde),
-en su modal aparece el botón **¡Dato desbloqueado!**, que abre un dato
+en su modal aparece el botón **Fun fact unlocked!**, que abre un dato
 interesante del estado con una imagen. Los datos se definen en
 `src/js/facts.js` (texto + imagen en `src/assets/facts/`); los estados sin
 dato muestran una imagen genérica y un texto provisorio.
@@ -163,7 +167,7 @@ para que la app nativa lo incluya.
 ## Publicar en la App Store
 
 Listo en el proyecto: identificador (`com.squirogab.usaplates`, en
-`capacitor.config.json` y en el proyecto Xcode), idioma español y manifiesto
+`capacitor.config.json` y en el proyecto Xcode), idioma `en-US` y manifiesto
 de privacidad (`ios/App/App/PrivacyInfo.xcprivacy`).
 
 Pendiente:

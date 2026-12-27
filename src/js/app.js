@@ -29,7 +29,7 @@ let states = [];
 let currentCode = null;
 let currentDetail = null;
 
-const dateFormatter = new Intl.DateTimeFormat("es-CL", {
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeStyle: "short",
 });
@@ -159,8 +159,8 @@ function confirmUnmark(player) {
     ? " (" + dateFormatter.format(new Date(player.first_seen)) + ")"
     : "";
   return window.confirm(
-    `¿Desmarcar que ${player.name} vio la patente de ${stateNameEl.textContent}?\n\n` +
-      `Se borrará la fecha en que la vio por primera vez${since} y no se podrá recuperar.`
+    `Unmark the ${stateNameEl.textContent} plate for ${player.name}?\n\n` +
+      `The date they first spotted it${since} will be gone for good.`
   );
 }
 
@@ -191,8 +191,8 @@ optionsBox.addEventListener("change", (event) => {
 // explicit confirmation. Nothing is erased until the new players are saved.
 function confirmNewGame() {
   return window.confirm(
-    "¿Empezar un juego nuevo?\n\n" +
-      "Se borrarán los jugadores y las patentes marcadas de la partida actual, y no se podrán recuperar."
+    "Start a new game?\n\n" +
+      "Your current players and all the plates they've spotted will be gone for good."
   );
 }
 

@@ -1,6 +1,6 @@
 /**
  * New game setup modal: asks how many players there are, then their names
- * and face avatars, and starts the game. "Atrás" on the first step cancels
+ * and face avatars, and starts the game. "Back" on the first step cancels
  * it, leaving any game in progress untouched.
  */
 import { api } from "./api.js";
@@ -31,7 +31,7 @@ const cancelBtn = document.getElementById("setup-cancel");
 const submitBtn = document.getElementById("setup-submit");
 
 let count = DEFAULT_PLAYERS;
-// Names and faces chosen so far, kept across "Atrás" so going back doesn't lose them.
+// Names and faces chosen so far, kept across "Back" so going back doesn't lose them.
 let draftNames = [];
 const draftAvatars = [];
 // Index of the player row the face picker is open for, or null.
@@ -123,7 +123,7 @@ function playerRow(i) {
   avatarBtn.type = "button";
   avatarBtn.className = "avatar avatar-btn";
   avatarBtn.textContent = draftAvatars[i];
-  avatarBtn.setAttribute("aria-label", "Cambiar la cara del jugador " + (i + 1));
+  avatarBtn.setAttribute("aria-label", "Change the face for player " + (i + 1));
   avatarBtn.setAttribute("aria-expanded", "false");
   avatarBtn.addEventListener("click", () => (pickerRow === i ? closePicker() : openPicker(i)));
 
@@ -132,9 +132,9 @@ function playerRow(i) {
   input.required = true;
   input.maxLength = PLAYER_NAME_MAX_LENGTH;
   input.autocomplete = "off";
-  input.placeholder = "Jugador " + (i + 1);
+  input.placeholder = "Player " + (i + 1);
   input.value = draftNames[i] || "";
-  input.setAttribute("aria-label", "Nombre del jugador " + (i + 1));
+  input.setAttribute("aria-label", "Name of player " + (i + 1));
 
   row.append(avatarBtn, input);
   return row;
@@ -156,7 +156,7 @@ function showNamesStep() {
 
 function errorMessage(err) {
   if (err instanceof ValidationError) return err.message;
-  return "No se pudo guardar. Inténtalo de nuevo.";
+  return "Couldn't save that. Give it another try.";
 }
 
 function finish(players) {

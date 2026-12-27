@@ -43,15 +43,15 @@ export function computeStatus(seenCount, playerCount) {
  */
 export function validatePlayers(players) {
   if (players.length < MIN_PLAYERS || players.length > MAX_PLAYERS) {
-    return `Puede haber entre ${MIN_PLAYERS} y ${MAX_PLAYERS} jugadores.`;
+    return `You can have ${MIN_PLAYERS} to ${MAX_PLAYERS} players.`;
   }
-  if (players.some((p) => !p.name)) return "Escribe el nombre de cada jugador.";
+  if (players.some((p) => !p.name)) return "Everyone needs a name!";
   const seen = new Set();
   for (const { name, avatar } of players) {
-    if (name.length > PLAYER_NAME_MAX_LENGTH) return `El nombre "${name}" es demasiado largo.`;
-    if (!AVATARS.includes(avatar)) return "Elige una de las caras disponibles.";
-    const key = name.toLocaleLowerCase("es");
-    if (seen.has(key)) return `El nombre "${name}" está repetido.`;
+    if (name.length > PLAYER_NAME_MAX_LENGTH) return `"${name}" is too long. How about a nickname?`;
+    if (!AVATARS.includes(avatar)) return "Pick one of the faces from the list.";
+    const key = name.toLocaleLowerCase("en-US");
+    if (seen.has(key)) return `"${name}" is already taken. Try another name!`;
     seen.add(key);
   }
   return "";
@@ -65,7 +65,7 @@ function parse(raw) {
   if (!raw) return emptyDocument();
   const doc = JSON.parse(raw);
   if (doc.version !== SCHEMA_VERSION) {
-    throw new Error(`Versión de datos desconocida: ${doc.version}`);
+    throw new Error(`Unknown data version: ${doc.version}`);
   }
   return doc;
 }
@@ -98,7 +98,7 @@ export function createGame(storage, { now = () => new Date() } = {}) {
 
   function getStateOrThrow(code) {
     const state = STATE_BY_CODE.get(String(code).toUpperCase());
-    if (!state) throw new NotFound(`Estado '${code}' no existe.`);
+    if (!state) throw new NotFound(`State '${code}' doesn't exist.`);
     return state;
   }
 
@@ -167,7 +167,7 @@ export function createGame(storage, { now = () => new Date() } = {}) {
       enqueue(async () => {
         const state = getStateOrThrow(code);
         if (!doc.players.some((p) => p.id === playerId)) {
-          throw new NotFound(`Jugador '${playerId}' no existe.`);
+          throw new NotFound(`Player '${playerId}' doesn't exist.`);
         }
         const already = playerId in seenByState(state.code);
         // Re-marking keeps the original date; unmarking an unseen plate is a no-op.

@@ -34,7 +34,7 @@ export function init(options) {
     .append("svg")
     .attr("viewBox", `0 0 ${width} ${height}`)
     .attr("role", "img")
-    .attr("aria-label", "Mapa de Estados Unidos");
+    .attr("aria-label", "Map of the United States");
 
   const zoomLayer = svg.append("g").attr("class", "zoom-layer");
   const statesGroup = zoomLayer.append("g").attr("class", "states");
